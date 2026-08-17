@@ -20,4 +20,18 @@ public class ItemPedido {
     private Boolean itemParaCompra = false;
 
     private Integer pedidoId;
+
+    public ItemPedido(Integer id, String produto, Integer pedidoId) {
+        this.id = id;
+        this.produto = produto;
+        this.pedidoId = pedidoId;
+    }
+
+    public ItemPedido(Integer id, String produto, Boolean separado, Boolean itemParaCompra, Integer pedidoId) {
+        this.id = id;
+        this.produto = produto;
+        this.separado = separado;
+        this.itemParaCompra = itemParaCompra;
+        this.pedidoId = pedidoId;
+    }
 }

@@ -1,5 +1,7 @@
 package com.Cliente.Clientes.endereco.service;
 
+import com.Cliente.Clientes.endereco.dto.EnderecoRequest;
+import com.Cliente.Clientes.endereco.dto.EnderecoResponse;
 import com.Cliente.Clientes.endereco.model.Endereco;
 import com.Cliente.Clientes.endereco.repository.EnderecoRepository;
 import org.springframework.stereotype.Service;
@@ -15,37 +17,38 @@ public class EnderecoService {
         this.enderecoRepository = enderecoRepository;
     }
 
-    // Cadastrar endereço
-    public Endereco cadastrar(Endereco endereco) {
-        return enderecoRepository.save(endereco);
+    public EnderecoResponse cadastrar(EnderecoRequest enderecoRequest) {
+        Integer ultimoId = enderecoRepository.findTopByOrderByIdDesc().map(Endereco::getId).orElse(0);
+        Endereco endereco = new Endereco(++ultimoId, enderecoRequest.rua(), enderecoRequest.numero(), enderecoRequest.bairro(), enderecoRequest.cidade(), enderecoRequest.estado(), enderecoRequest.cep(), enderecoRequest.complemento(), enderecoRequest.clienteId());
+        return enderecoParaEnderecoResponse(enderecoRepository.save(endereco));
     }
 
-    // Buscar todos os endereços
-    public List<Endereco> buscar() {
-        return enderecoRepository.findAll();
+    public List<EnderecoResponse> buscar() {
+        return enderecoRepository.findAll().stream().map(this::enderecoParaEnderecoResponse).toList();
     }
 
-    // Selecionar endereço pelo ID
-    public Endereco selecionar(Integer id) {
-        return enderecoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Endereço não encontrado"));
+    public EnderecoResponse selecionar(Integer id) {
+        return enderecoParaEnderecoResponse(enderecoRepository.findById(id).orElseThrow(() -> new RuntimeException("Endereço não encontrado")));
     }
 
-    // Atualizar endereço
-    public Endereco atualizar(Integer id, Endereco endereco) {
+    public EnderecoResponse atualizar(Integer id, EnderecoRequest enderecoRequest) {
+        Endereco enderecoExistente = enderecoRepository.findById(id).orElseThrow(() -> new RuntimeException("Endereço não encontrado"));
+        enderecoExistente = enderecoRequestAtualizarEndereco(enderecoRequest,enderecoExistente);
+        return enderecoParaEnderecoResponse(enderecoRepository.save(enderecoExistente));
+    }
 
-        Endereco enderecoExistente = enderecoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Endereço não encontrado"));
-
-        enderecoExistente.setRua(endereco.getRua());
-        enderecoExistente.setNumero(endereco.getNumero());
-        enderecoExistente.setBairro(endereco.getBairro());
-        enderecoExistente.setCidade(endereco.getCidade());
-        enderecoExistente.setEstado(endereco.getEstado());
-        enderecoExistente.setCep(endereco.getCep());
-        enderecoExistente.setComplemento(endereco.getComplemento());
-        enderecoExistente.setClienteId(endereco.getClienteId());
-
-        return enderecoRepository.save(enderecoExistente);
+    public EnderecoResponse enderecoParaEnderecoResponse(Endereco endereco) {
+        return new EnderecoResponse(endereco.getId(), endereco.getRua(), endereco.getNumero(), endereco.getBairro(), endereco.getCidade(), endereco.getEstado(), endereco.getCep(), endereco.getComplemento(), endereco.getClienteId());
+    }
+    public Endereco enderecoRequestAtualizarEndereco(EnderecoRequest enderecoRequest, Endereco endereco) {
+        endereco.setRua(enderecoRequest.rua());
+        endereco.setNumero(enderecoRequest.numero());
+        endereco.setBairro(enderecoRequest.bairro());
+        endereco.setCidade(enderecoRequest.cidade());
+        endereco.setEstado(enderecoRequest.estado());
+        endereco.setCep(enderecoRequest.cep());
+        endereco.setComplemento(enderecoRequest.complemento());
+        endereco.setClienteId(enderecoRequest.clienteId());
+        return endereco;
     }
 }

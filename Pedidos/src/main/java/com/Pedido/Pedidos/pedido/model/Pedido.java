@@ -24,4 +24,12 @@ public class Pedido {
     private LocalDateTime dataPedido;
 
     private StatusPedido status;
+
+    public Pedido(Integer id, Integer clienteId, Integer idEndereco, LocalDateTime dataPedido, StatusPedido status) {
+        this.id = id;
+        this.clienteId = clienteId;
+        this.idEndereco = idEndereco;
+        this.dataPedido = dataPedido;
+        this.status = status;
+    }
 }

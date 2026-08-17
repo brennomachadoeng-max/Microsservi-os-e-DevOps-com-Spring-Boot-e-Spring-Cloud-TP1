@@ -1,5 +1,7 @@
 package com.Pedido.Pedidos.itemPedido.service;
 
+import com.Pedido.Pedidos.itemPedido.dto.ItemPedidoRequest;
+import com.Pedido.Pedidos.itemPedido.dto.ItemPedidoResponse;
 import com.Pedido.Pedidos.itemPedido.model.ItemPedido;
 import com.Pedido.Pedidos.itemPedido.repository.ItemPedidoRepository;
 import org.springframework.stereotype.Service;
@@ -15,40 +17,34 @@ public class ItemPedidoService {
         this.itemPedidoRepository = itemPedidoRepository;
     }
 
-    public ItemPedido cadastrar(ItemPedido itemPedido) {
-        return itemPedidoRepository.save(itemPedido);
+    public ItemPedidoResponse cadastrar(ItemPedidoRequest itemPedidoRequest) {
+        Integer ultimoId = itemPedidoRepository.findTopByOrderByIdDesc().map(ItemPedido::getId).orElse(0);
+        ItemPedido itemPedido = new ItemPedido(++ultimoId, itemPedidoRequest.produto(), itemPedidoRequest.pedidoId());
+        return itemPedidoParaItemPedidoResponse(itemPedidoRepository.save(itemPedido));
     }
-
-    public List<ItemPedido> buscar() {
-        return itemPedidoRepository.findAll();
+    public List<ItemPedidoResponse> buscar() {
+        return itemPedidoRepository.findAll().stream().map(this::itemPedidoParaItemPedidoResponse).toList();
     }
-
-    public ItemPedido selecionar(Integer id) {
-        return itemPedidoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Item do pedido não encontrado"));
+    public ItemPedidoResponse selecionar(Integer id) {
+        return itemPedidoParaItemPedidoResponse(itemPedidoRepository.findById(id).orElseThrow(() -> new RuntimeException("Item do pedido não encontrado")));
     }
-
-    public ItemPedido atualizar(Integer id, ItemPedido itemPedido) {
-
-        ItemPedido itemExistente = itemPedidoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Item do pedido não encontrado"));
-
-        itemExistente.setProduto(itemPedido.getProduto());
-        itemExistente.setSeparado(itemPedido.getSeparado());
-        itemExistente.setItemParaCompra(itemPedido.getItemParaCompra());
-
-        return itemPedidoRepository.save(itemExistente);
+    public ItemPedidoResponse atualizarProduto(Integer id, ItemPedidoRequest itemPedidoRequest) {
+        ItemPedido itemExistente = itemPedidoRepository.findById(id).orElseThrow(() -> new RuntimeException("Item do pedido não encontrado"));
+        itemExistente.setProduto(itemPedidoRequest.produto());
+        return itemPedidoParaItemPedidoResponse(itemPedidoRepository.save(itemExistente));
     }
-
-    public ItemPedido alternarSeparacao(Integer id) {
+    public ItemPedidoResponse alternarSeparacao(Integer id) {
         ItemPedido item = itemPedidoRepository.findById(id).orElseThrow(() -> new RuntimeException("Item do pedido não encontrado"));
         item.setSeparado(!item.getSeparado());
-        return itemPedidoRepository.save(item);
+        return itemPedidoParaItemPedidoResponse(itemPedidoRepository.save(item));
     }
-
-    public ItemPedido alternarItemParaCompra(Integer id) {
+    public ItemPedidoResponse alternarItemParaCompra(Integer id) {
         ItemPedido item = itemPedidoRepository.findById(id).orElseThrow(() -> new RuntimeException("Item do pedido não encontrado"));
         item.setItemParaCompra(!item.getItemParaCompra());
-        return itemPedidoRepository.save(item);
+        return itemPedidoParaItemPedidoResponse(itemPedidoRepository.save(item));
+    }
+
+    public ItemPedidoResponse itemPedidoParaItemPedidoResponse(ItemPedido pedido) {
+        return new ItemPedidoResponse(pedido.getId(), pedido.getProduto(), pedido.getSeparado(), pedido.getItemParaCompra(), pedido.getPedidoId());
     }
 }

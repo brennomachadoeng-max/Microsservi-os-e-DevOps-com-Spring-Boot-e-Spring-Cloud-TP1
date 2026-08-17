@@ -1,6 +1,7 @@
 package com.Pedido.Pedidos.pedido.controller;
 
-import com.Pedido.Pedidos.pedido.model.Pedido;
+import com.Pedido.Pedidos.pedido.dto.PedidoRequest;
+import com.Pedido.Pedidos.pedido.dto.PedidoResponse;
 import com.Pedido.Pedidos.pedido.service.PedidoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,30 +19,35 @@ public class PedidoController {
         this.pedidoService = pedidoService;
     }
 
-    // Cadastrar pedido
     @PostMapping
-    public ResponseEntity<Pedido> cadastrar(@RequestBody Pedido pedido) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(pedidoService.cadastrar(pedido));
+    public ResponseEntity<PedidoResponse> cadastrar(@RequestBody PedidoRequest pedidoRequest) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(pedidoService.cadastrar(pedidoRequest));
     }
 
-    // Buscar todos os pedidos
     @GetMapping
-    public ResponseEntity<List<Pedido>> buscar() {
+    public ResponseEntity<List<PedidoResponse>> buscar() {
         return ResponseEntity.status(HttpStatus.OK).body(pedidoService.buscar());
     }
 
-    // Selecionar pedido por ID
     @GetMapping("/{id}")
-    public ResponseEntity<Pedido> selecionar(@PathVariable Integer id) {
+    public ResponseEntity<PedidoResponse> selecionar(@PathVariable Integer id) {
         return ResponseEntity.status(HttpStatus.OK).body(pedidoService.selecionar(id));
     }
 
-    // Atualizar pedido
-    @PutMapping("/{id}")
-    public ResponseEntity<Pedido> atualizar(
-            @PathVariable Integer id,
-            @RequestBody Pedido pedido) {
 
-        return ResponseEntity.status(HttpStatus.OK).body(pedidoService.atualizar(id, pedido));
+    @PutMapping("/pedidoACaminho/{id}")
+    public ResponseEntity<PedidoResponse> aCaminho(@PathVariable Integer id) {
+        return ResponseEntity.status(HttpStatus.OK).body(pedidoService.pedidoACaminho(id));
     }
+
+    @PutMapping("/pedidoCancelado/{id}")
+    public ResponseEntity<PedidoResponse> cancelado(@PathVariable Integer id) {
+        return ResponseEntity.status(HttpStatus.OK).body(pedidoService.pedidoCancelado(id));
+    }
+
+    @PutMapping("/pedidoEntregue/{id}")
+    public ResponseEntity<PedidoResponse> entregue(@PathVariable Integer id) {
+        return ResponseEntity.status(HttpStatus.OK).body(pedidoService.pedidoEntregue(id));
+    }
+
 }

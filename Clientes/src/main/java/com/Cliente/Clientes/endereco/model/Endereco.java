@@ -22,4 +22,16 @@ public class Endereco {
     private String complemento;
 
     private String clienteId;
+
+    public Endereco(Integer id, String rua, Integer numero, String bairro, String cidade, String estado, String cep, String complemento, String clienteId) {
+        this.id = id;
+        this.rua = rua;
+        this.numero = numero;
+        this.bairro = bairro;
+        this.cidade = cidade;
+        this.estado = estado;
+        this.cep = cep;
+        this.complemento = complemento;
+        this.clienteId = clienteId;
+    }
 }

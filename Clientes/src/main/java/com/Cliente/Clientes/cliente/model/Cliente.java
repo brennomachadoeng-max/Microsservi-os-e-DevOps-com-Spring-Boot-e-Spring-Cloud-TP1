@@ -15,4 +15,10 @@ public class Cliente {
 
     private String nome;
     private String numero;
+
+    public Cliente(Integer id, String nome, String numero) {
+        this.id = id;
+        this.nome = nome;
+        this.numero = numero;
+    }
 }
