@@ -1,0 +1,60 @@
+services:
+
+  # =========================
+  # EUREKA SERVER
+  # =========================
+  eureka:
+    build: ./Service
+    container_name: eureka
+    ports:
+      - "8088:8088"
+    networks:
+      - microservicos-net
+
+  # =========================
+  # GATEWAY
+  # =========================
+  gateway:
+    build: ./Gateway
+    container_name: gateway
+    depends_on:
+      - eureka
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:8088/eureka
+    ports:
+      - "8084:8084"
+    networks:
+      - microservicos-net
+
+  # =========================
+  # PEDIDOS
+  # =========================
+  pedidos:
+    build: ./Pedidos
+    container_name: pedidos
+    depends_on:
+      - eureka
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:8088/eureka
+    ports:
+      - "8082:8082"
+    networks:
+      - microservicos-net
+
+  # =========================
+  # CLIENTES
+  # =========================
+  clientes:
+    build: ./Clientes
+    container_name: clientes
+    depends_on:
+      - eureka
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:8088/eureka
+    ports:
+      - "8083:8083"
+    networks:
+      - microservicos-net
+
+networks:
+  microservicos-net:

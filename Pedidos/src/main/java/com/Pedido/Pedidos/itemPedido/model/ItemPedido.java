@@ -1,12 +1,14 @@
 package com.Pedido.Pedidos.itemPedido.model;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor; // 1. Import do Lombok
 import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Getter
 @Setter
+@NoArgsConstructor // 2. Adicione esta anotação
 @Document(collection = "itens_pedido")
 public class ItemPedido {
 
